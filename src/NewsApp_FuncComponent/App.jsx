@@ -20,6 +20,7 @@ let changeSearch=(data)=>{
 <BrowserRouter>
 <Navbar changeLanguage={changeLanguage} changeSearch={changeSearch}/>
 <Routes>
+<Route path="/" element={<Home  q="All" language={language} search={search} />}/>
 <Route path="/all" element={<Home  q="All" language={language} search={search} />}/>
 <Route path="/science" element={<Home q="Science" language={language} search={search}/>}/>
 <Route path="/medical" element={<Home q="Medical" language={language} search={search}/>}/>

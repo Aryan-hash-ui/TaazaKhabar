@@ -5,36 +5,58 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 export default function Home(props) {
   
 let [articles,setArticles]=useState([])
-let [totalResults,settotalResults]=useState(0)
+let [totalResults,setTotalResults]=useState(0)
 let [page,setPage]=useState(1)
 
-  async function  getAPIdata() {
-    var response
-    setPage(1)
-    if (props.search)
-      response = await fetch(`https://newsapi.org/v2/everything?q=${props.search}&pageSize=12&page=${page}&language=${props.language}&apiKey=a6011be6531c43779f1b8c453a8de77a`)
-    else
-      response = await fetch(`https://newsapi.org/v2/everything?q=${props.q}&pageSize=12&page=${page}&language=${props.language}&apiKey=a6011be6531c43779f1b8c453a8de77a`)
+   // ✅ Initial API call
+  useEffect(() => {
+    const getAPIdata = async () => {
+      try {
+        const query = props.search ? props.search : props.q;
 
-    response = await response.json()
-    
-setArticles(response.articles)
-settotalResults(response.totalResults)
-  }
+        const res = await fetch(
+          `https://newsapi.org/v2/everything?q=${query}&pageSize=12&page=1&language=${props.language}&apiKey=${process.env.REACT_APP_NEWS_API}`
+        );
 
-let fetchData= async()=>{
-setPage(page+1)
-let response=await fetch(`https://newsapi.org/v2/everything?q=${props.q}&pageSize=12&page=${page}&language=${props.language}&apiKey=a6011be6531c43779f1b8c453a8de77a`)
-response = await response.json()
+        const data = await res.json();
 
-setArticles(articles.concat(response.articles))
-}
+        if (data.status === "ok") {
+          setArticles(data.articles || []);
+          setTotalResults(data.totalResults || 0);
+          setPage(1);
+        } else {
+          console.error(data.message);
+        }
 
+      } catch (err) {
+        console.error(err);
+      }
+    };
 
-useEffect(() => {
-  getAPIdata();
-},[getAPIdata]);
+    getAPIdata();
+  }, [props.search, props.q, props.language]);
 
+  // ✅ Infinite scroll function (THIS is fetchData)
+  const fetchData = async () => {
+    try {
+      const nextPage = page + 1;
+      const query = props.search ? props.search : props.q;
+
+      const res = await fetch(
+        `https://newsapi.org/v2/everything?q=${query}&pageSize=12&page=${nextPage}&language=${props.language}&apiKey=${process.env.REACT_APP_NEWS_API}`
+      );
+
+      const data = await res.json();
+
+      if (data.status === "ok") {
+        setArticles(prev => [...prev, ...(data.articles || [])]);
+        setPage(nextPage);
+      }
+
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
 
 
